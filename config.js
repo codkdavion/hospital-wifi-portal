@@ -1,5 +1,5 @@
 const PORTAL_CONFIG = {
-  hospitalName: "BỆNH VIỆN ĐA KHOA TỈNH",
+  hospitalName: "BỆNH VIỆN ĐA KHOA BẮC NINH SỐ 2",
   welcomeText: "Chào mừng quý khách! Vui lòng chờ giây lát để kết nối WiFi miễn phí.",
   logo: "logo.png",
   // Danh sách 3 ảnh chạy lần lượt trong 5 giây
