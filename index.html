@@ -6,14 +6,19 @@
   <title>Kết nối WiFi Miễn Phí</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; }
-    html, body { height: 100%; background: #ffffff; }
+    html, body {
+      height: 100%;
+      /* Chuyển sắc từ trắng (che kín ô vuông trắng của logo) sang xanh #5cbefa */
+      background: linear-gradient(180deg, #ffffff 0%, #ffffff 22%, #5cbefa 100%);
+      background-attachment: fixed;
+    }
     body {
       display: flex;
       justify-content: center;
       align-items: stretch;
     }
     .card {
-      background: #5cbefa;
+      background: transparent;
       width: 100%;
       max-width: 480px;
       min-height: 100vh;
@@ -28,8 +33,8 @@
       flex-shrink: 0;
     }
     .logo-wrap {
-      width: 125px;
-      height: 125px;
+      width: 115px;
+      height: 115px;
       margin: 0 auto 6px;
       display: flex;
       align-items: center;
@@ -48,7 +53,7 @@
     }
     .welcome {
       font-size: 13px;
-      color: #555;
+      color: #334155;
       margin-top: 4px;
       line-height: 1.4;
     }
@@ -57,7 +62,7 @@
       width: 100%;
       flex: 1;
       min-height: 360px;
-      background: #5cbefa;
+      background: transparent;
       border-radius: 10px;
       overflow: hidden;
       display: flex;
@@ -114,7 +119,7 @@
       width: 9px;
       height: 9px;
       border-radius: 50%;
-      background: #d1d5db;
+      background: rgba(255, 255, 255, 0.6);
       cursor: pointer;
     }
     .dot.active {
@@ -212,7 +217,6 @@
       }
     }
 
-    // Khi người dùng bấm xem lại / xem tiếp thì dừng tự chuyển để khách kịp đọc
     prevBtn.addEventListener("click", () => {
       showSlide(currentSlide - 1);
       stopAutoSlide();
