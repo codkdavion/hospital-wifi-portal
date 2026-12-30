@@ -27,15 +27,20 @@
       padding: 4px 8px 10px;
       flex-shrink: 0;
     }
-      .logo {
-      width: 90px;
-      height: 90px;
-      object-fit: cover;
+    .logo-wrap {
+      width: 92px;
+      height: 92px;
+      margin: 0 auto 8px;
       border-radius: 50%;
-      margin-bottom: 8px;
+      overflow: hidden;
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
     }
-
+    .logo {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scale(1.12);
+    }
     .hospital-name {
       font-size: 18px;
       font-weight: bold;
@@ -48,7 +53,6 @@
       margin-top: 4px;
       line-height: 1.4;
     }
-    /* Khung ảnh tự giãn tối đa theo chiều dọc màn hình điện thoại */
     .slider {
       position: relative;
       width: 100%;
@@ -64,13 +68,39 @@
     .slider img {
       width: 100%;
       height: 100%;
-      /* Dùng contain để hiển thị trọn vẹn ảnh dọc/poster mà không bị cắt chữ hoặc chi tiết */
       object-fit: contain;
       display: none;
     }
     .slider img.active {
       display: block;
     }
+    /* Nút chuyển ảnh trái / phải */
+    .nav-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 38px;
+      height: 38px;
+      border: none;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.35);
+      color: #fff;
+      font-size: 24px;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 2;
+      -webkit-tap-highlight-color: transparent;
+      transition: background 0.2s;
+    }
+    .nav-btn:active {
+      background: rgba(0, 0, 0, 0.6);
+    }
+    .nav-btn.prev { left: 8px; padding-right: 2px; }
+    .nav-btn.next { right: 8px; padding-left: 2px; }
+
     .footer {
       flex-shrink: 0;
       padding-top: 12px;
@@ -78,14 +108,15 @@
     .dots {
       display: flex;
       justify-content: center;
-      gap: 7px;
+      gap: 8px;
       margin-bottom: 12px;
     }
     .dot {
-      width: 8px;
-      height: 8px;
+      width: 9px;
+      height: 9px;
       border-radius: 50%;
       background: #d1d5db;
+      cursor: pointer;
     }
     .dot.active {
       background: #0b5ed7;
@@ -111,12 +142,17 @@
 <body>
   <div class="card">
     <div class="header">
-      <img id="logo" class="logo" src="" alt="Logo Bệnh viện">
+      <div class="logo-wrap">
+        <img id="logo" class="logo" src="" alt="Logo Bệnh viện">
+      </div>
       <div id="hospitalName" class="hospital-name"></div>
       <div id="welcomeText" class="welcome"></div>
     </div>
 
-    <div class="slider" id="slider"></div>
+    <div class="slider" id="slider">
+      <button type="button" id="prevBtn" class="nav-btn prev" aria-label="Ảnh trước">&#8249;</button>
+      <button type="button" id="nextBtn" class="nav-btn next" aria-label="Ảnh tiếp">&#8250;</button>
+    </div>
 
     <div class="footer">
       <div class="dots" id="dots"></div>
@@ -133,6 +169,8 @@
 
     const slider = document.getElementById("slider");
     const dots = document.getElementById("dots");
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
 
     PORTAL_CONFIG.ads.forEach((src, i) => {
       const img = document.createElement("img");
@@ -142,24 +180,51 @@
 
       const dot = document.createElement("div");
       dot.className = "dot" + (i === 0 ? " active" : "");
+      dot.addEventListener("click", () => {
+        showSlide(i);
+        stopAutoSlide();
+      });
       dots.appendChild(dot);
     });
 
-    // 2. Chuyển lần lượt 3 ảnh trong tổng thời gian đếm ngược
+    // 2. Điều khiển chuyển ảnh (tự động + bấm tay)
     const imgs = slider.querySelectorAll("img");
     const dotEls = dots.querySelectorAll(".dot");
     let currentSlide = 0;
-    const slideIntervalMs = (PORTAL_CONFIG.countdownSeconds * 1000) / PORTAL_CONFIG.ads.length;
+    const totalSlides = imgs.length;
 
-    const slideTimer = setInterval(() => {
+    function showSlide(index) {
       imgs[currentSlide].classList.remove("active");
       dotEls[currentSlide].classList.remove("active");
-      currentSlide = (currentSlide + 1) % imgs.length;
+      currentSlide = (index + totalSlides) % totalSlides;
       imgs[currentSlide].classList.add("active");
       dotEls[currentSlide].classList.add("active");
+    }
+
+    const slideIntervalMs = (PORTAL_CONFIG.countdownSeconds * 1000) / totalSlides;
+    let slideTimer = setInterval(() => {
+      showSlide(currentSlide + 1);
     }, slideIntervalMs);
 
-    // 3. Đếm ngược 5 giây và mở khóa nút
+    function stopAutoSlide() {
+      if (slideTimer) {
+        clearInterval(slideTimer);
+        slideTimer = null;
+      }
+    }
+
+    // Khi người dùng bấm xem lại / xem tiếp thì dừng tự chuyển để khách kịp đọc
+    prevBtn.addEventListener("click", () => {
+      showSlide(currentSlide - 1);
+      stopAutoSlide();
+    });
+
+    nextBtn.addEventListener("click", () => {
+      showSlide(currentSlide + 1);
+      stopAutoSlide();
+    });
+
+    // 3. Đếm ngược 5 giây và mở khóa nút Kết nối WiFi
     let timeLeft = PORTAL_CONFIG.countdownSeconds;
     const btn = document.getElementById("connectBtn");
     btn.textContent = `Kết nối WiFi (${timeLeft}s)`;
@@ -170,7 +235,7 @@
         btn.textContent = `Kết nối WiFi (${timeLeft}s)`;
       } else {
         clearInterval(countdown);
-        clearInterval(slideTimer);
+        stopAutoSlide();
         btn.disabled = false;
         btn.textContent = "Kết nối WiFi";
       }
