@@ -9,7 +9,7 @@ const PORTAL_CONFIG = {
     "ad3.jpg"
   ],
   countdownSeconds: 5,
-  redirectUrl: "https://trangweb-cua-benh-vien.vn", // Nhớ thay bằng link web/webapp thật của viện
+  redirectUrl: "https://trangweb-cua-benh-vien.vn", // Thay bằng link web/webapp thật của viện
   // Tài khoản dùng chung khớp với Local Database trên Ruckus vSZ-H
   guestUser: "khach",
   guestPass: "khach123"
