@@ -9,7 +9,7 @@ const PORTAL_CONFIG = {
     "ad3.jpg"
   ],
   countdownSeconds: 5,
-  redirectUrl: "https://trangweb-cua-benh-vien.vn", // Link web/webapp mở sau khi bấm Kết nối WiFi
+  redirectUrl: "https://bvdkbacninhso2.netlify.app", // Link web/webapp mở sau khi bấm Kết nối WiFi
   // Tài khoản dùng chung khớp với Local Database trên Ruckus vSZ-H
   guestUser: "khach",
   guestPass: "khach123"
