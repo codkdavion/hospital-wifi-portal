@@ -248,24 +248,33 @@
     btn.addEventListener("click", () => {
       const params = new URLSearchParams(window.location.search);
       const sip = params.get("sip") || "";
+      const uip = params.get("uip") || "";
+      const clientMac = params.get("client_mac") || "";
+      const proxy = params.get("proxy") || "0";
 
       if (sip) {
         const form = document.createElement("form");
         form.method = "POST";
-        form.action = `https://${sip}:9998/SubscriberPortal/hotspotlogin`;
+        // Dùng cổng HTTP 9997 để tránh lỗi chứng chỉ tự ký scg.ruckuswireless.com
+        form.action = `http://${sip}:9997/SubscriberPortal/hotspotlogin`;
 
         const fields = {
           username: PORTAL_CONFIG.guestUser,
           password: PORTAL_CONFIG.guestPass,
-          url: PORTAL_CONFIG.redirectUrl
+          url: PORTAL_CONFIG.redirectUrl,
+          uip: uip,
+          client_mac: clientMac,
+          proxy: proxy
         };
 
         for (const key in fields) {
-          const input = document.createElement("input");
-          input.type = "hidden";
-          input.name = key;
-          input.value = fields[key];
-          form.appendChild(input);
+          if (fields[key] !== "") {
+            const input = document.createElement("input");
+            input.type = "hidden";
+            input.name = key;
+            input.value = fields[key];
+            form.appendChild(input);
+          }
         }
 
         document.body.appendChild(form);
