@@ -9,7 +9,8 @@ const PORTAL_CONFIG = {
     "ad3.jpg"
   ],
   countdownSeconds: 5,
-  redirectUrl: "https://trangweb-cua-benh-vien.vn", // Thay bằng link web/webapp thật của viện
+  // Chỉnh lại cho khớp với mục Start Page trên Ruckus vSZ-H (vd: https://bvdkbacninh.vn/ hoặc https://bvdkbacninhso2.netlify.app)
+  redirectUrl: "https://bvdkbacninhso2.netlify.app",
   // Tài khoản dùng chung khớp với Local Database trên Ruckus vSZ-H
   guestUser: "khach",
   guestPass: "khach123"
