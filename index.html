@@ -1,1 +1,125 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kết nối WiFi Miễn Phí</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; }
+    body { background: #f0f4f8; display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 12px; }
+    .card { background: #fff; width: 100%; max-width: 420px; border-radius: 14px; box-shadow: 0 6px 20px rgba(0,0,0,0.1); overflow: hidden; text-align: center; padding: 16px; }
+    .header { margin-bottom: 12px; }
+    .logo { max-height: 55px; margin-bottom: 6px; }
+    .hospital-name { font-size: 18px; font-weight: bold; color: #0b5ed7; }
+    .welcome { font-size: 13px; color: #555; margin-top: 4px; }
+    .slider { position: relative; width: 100%; aspect-ratio: 4 / 3; background: #e9ecef; border-radius: 10px; overflow: hidden; margin: 12px 0; }
+    .slider img { width: 100%; height: 100%; object-fit: cover; display: none; }
+    .slider img.active { display: block; }
+    .dots { display: flex; justify-content: center; gap: 6px; margin-bottom: 12px; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #ccc; }
+    .dot.active { background: #0b5ed7; }
+    .btn { width: 100%; padding: 14px; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; color: #fff; background: #0b5ed7; cursor: pointer; transition: 0.2s; }
+    .btn:disabled { background: #9ca3af; cursor: not-allowed; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="header">
+      <img id="logo" class="logo" src="" alt="Logo Bệnh viện">
+      <div id="hospitalName" class="hospital-name"></div>
+      <div id="welcomeText" class="welcome"></div>
+    </div>
 
+    <div class="slider" id="slider"></div>
+    <div class="dots" id="dots"></div>
+
+    <button id="connectBtn" class="btn" disabled>Kết nối WiFi (5s)</button>
+  </div>
+
+  <script src="config.js"></script>
+  <script>
+    // 1. Nạp thông tin từ config.js
+    document.getElementById("logo").src = PORTAL_CONFIG.logo;
+    document.getElementById("hospitalName").textContent = PORTAL_CONFIG.hospitalName;
+    document.getElementById("welcomeText").textContent = PORTAL_CONFIG.welcomeText;
+
+    const slider = document.getElementById("slider");
+    const dots = document.getElementById("dots");
+
+    PORTAL_CONFIG.ads.forEach((src, i) => {
+      const img = document.createElement("img");
+      img.src = src;
+      if (i === 0) img.classList.add("active");
+      slider.appendChild(img);
+
+      const dot = document.createElement("div");
+      dot.className = "dot" + (i === 0 ? " active" : "");
+      dots.appendChild(dot);
+    });
+
+    // 2. Chuyển lần lượt 3 ảnh trong tổng thời gian đếm ngược
+    const imgs = slider.querySelectorAll("img");
+    const dotEls = dots.querySelectorAll(".dot");
+    let currentSlide = 0;
+    const slideIntervalMs = (PORTAL_CONFIG.countdownSeconds * 1000) / PORTAL_CONFIG.ads.length;
+
+    const slideTimer = setInterval(() => {
+      imgs[currentSlide].classList.remove("active");
+      dotEls[currentSlide].classList.remove("active");
+      currentSlide = (currentSlide + 1) % imgs.length;
+      imgs[currentSlide].classList.add("active");
+      dotEls[currentSlide].classList.add("active");
+    }, slideIntervalMs);
+
+    // 3. Đếm ngược 5 giây và mở khóa nút
+    let timeLeft = PORTAL_CONFIG.countdownSeconds;
+    const btn = document.getElementById("connectBtn");
+    btn.textContent = `Kết nối WiFi (${timeLeft}s)`;
+
+    const countdown = setInterval(() => {
+      timeLeft--;
+      if (timeLeft > 0) {
+        btn.textContent = `Kết nối WiFi (${timeLeft}s)`;
+      } else {
+        clearInterval(countdown);
+        clearInterval(slideTimer);
+        btn.disabled = false;
+        btn.textContent = "Kết nối WiFi";
+      }
+    }, 1000);
+
+    // 4. Xử lý khi khách bấm nút "Kết nối WiFi"
+    btn.addEventListener("click", () => {
+      const params = new URLSearchParams(window.location.search);
+      const sip = params.get("sip") || "";
+
+      if (sip) {
+        const form = document.createElement("form");
+        form.method = "POST";
+        // Dùng cổng HTTPS 9998 để đồng bộ với GitHub Pages (nếu lỗi SSL khi test, đổi tạm sang http://...:9997)
+        form.action = `https://${sip}:9998/SubscriberPortal/hotspotlogin`;
+
+        const fields = {
+          username: PORTAL_CONFIG.guestUser,
+          password: PORTAL_CONFIG.guestPass,
+          url: PORTAL_CONFIG.redirectUrl
+        };
+
+        for (const key in fields) {
+          const input = document.createElement("input");
+          input.type = "hidden";
+          input.name = key;
+          input.value = fields[key];
+          form.appendChild(input);
+        }
+
+        document.body.appendChild(form);
+        form.submit();
+      } else {
+        // Trường hợp mở link trực tiếp để test giao diện
+        window.location.href = PORTAL_CONFIG.redirectUrl;
+      }
+    });
+  </script>
+</body>
+</html>
